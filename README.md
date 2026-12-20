@@ -1,5 +1,5 @@
 <div align="center">
-   <img width="500" height="500" alt="alfredo" src="https://github.com/user-attachments/assets/285b6742-9228-4b94-9b5e-02a8dd980677" />
+<img width="470" height="264" alt="image" src="https://github.com/user-attachments/assets/d7b3f45b-41ac-40af-8e30-2094b0400249" />
 
   <br>
   <h3>AgriVision AI is an AI-powered platform that detects crop diseases from leaf images using deep learning and computer vision. It provides disease predictions, confidence scores, and visual explanations to support early detection and smarter agricultural decisions</h3>
