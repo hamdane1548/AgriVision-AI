@@ -75,6 +75,7 @@ const HomePages = () => {
           <div className="w-100 min-w-100 h-full border border-[0.1px] flex items-center flex-col justify-center border-gray-500/30 rounded-2xl">
             <CloudUpload size={30} strokeWidth={1.5}></CloudUpload>
             <div className="w-full h-auto flex justify-center items-center space-x-1">
+              {/** to upload your files to the backend */}
               <a href="" className="font-semibold text-[13px]">
                 Click to Upload
               </a>
