@@ -3,6 +3,9 @@ from fastapi import UploadFile
 import os
 import mimetypes
 from pathlib import Path
+from PIL import Image
+from PIL import Image, UnidentifiedImageError
+
 class Image_Validator:
     FILES_EXTENSION_ALLOWED = [
     '.png',
@@ -77,9 +80,22 @@ class Image_Validator:
             raise Exception(f"error when check the size of images")
     # here we check if really the images is images
     @classmethod
-    async def integrity_validation(cls,file_path:[UploadFile])->list[UploadFile]:
-        try:
-            pass
-        except Exception as error:
-            log.error(f"error when check the content of the image {error}")
-            raise
+    async def integrity_validation(cls,file_path:list[UploadFile])->list[UploadFile]:
+            filter_images = []
+            for image_path in file_path:
+                try:
+                    with Image.open(image_path.file) as image:
+                      image.verify()
+                    image_path.file.seek(0)
+                    with Image.open(image_path.file) as images:
+                       images.load()
+                    image_path.file.seek(0)
+                    filter_images.append(image_path)
+                except (UnidentifiedImageError, OSError, ValueError) as error:
+                                log.warning(
+                                    f"Invalid image: {image_path.filename} - {error}"
+                                )
+                                image_path.file.seek(0)
+                                continue
+            return filter_images
+       
