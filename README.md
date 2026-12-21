@@ -15,6 +15,8 @@
 </div>
 
 ---
+<img width="3022" height="1718" alt="image" src="https://github.com/user-attachments/assets/b99174b2-8a03-498c-a6c2-8fb90809e647" />
+
 
 ## 📖 About the Project
 
