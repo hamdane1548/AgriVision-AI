@@ -17,9 +17,13 @@ class Image_Validator:
         'image/png' , 'image/jpeg' , ' image/webp'
     ]
     MAX_SIZE_IMAGE = 10
+    MIN_LARGE = 224
+    MIN_LANG = 224
+    MAX_LARG = 4096
+    MAX_LANG = 4096
     # validator extension and remove element different of extension allowd
     @classmethod
-    async def validation_extension(self,files_path: list[UploadFile])->list[UploadFile]:
+    def validation_extension(self,files_path: list[UploadFile])->list[UploadFile]:
         try:
             # validat the extension
             files_path_filter= []
@@ -38,7 +42,7 @@ class Image_Validator:
    
     #validator for the MME validation
     @classmethod
-    async def mme_validation(cls,file_path: list[UploadFile])->list[UploadFile]:
+    def mme_validation(cls,file_path: list[UploadFile])->list[UploadFile]:
         try:
           files_path_filter= []
           for image_path in file_path:
@@ -55,7 +59,7 @@ class Image_Validator:
             raise RuntimeError(f"error when try to process the mme type")
     # here we check the size of the images 
     @classmethod
-    async def size_validation(cls,file_path:list[UploadFile])->list[UploadFile]:
+    def size_validation(cls,file_path:list[UploadFile])->list[UploadFile]:
         image_filter = []
         try:
          for image_path in file_path:
@@ -80,7 +84,7 @@ class Image_Validator:
             raise Exception(f"error when check the size of images")
     # here we check if really the images is images
     @classmethod
-    async def integrity_validation(cls,file_path:list[UploadFile])->list[UploadFile]:
+    def integrity_validation(cls,file_path:list[UploadFile])->list[UploadFile]:
             filter_images = []
             for image_path in file_path:
                 try:
@@ -98,4 +102,23 @@ class Image_Validator:
                                 image_path.file.seek(0)
                                 continue
             return filter_images
+    # know we check the dimension of the images
+    @classmethod
+    def image_dimensions_validation(cls,files_path:list[UploadFile])->list[UploadFile]:
+        filter_images = []
+        for image_path in files_path:
+            try:
+                with Image.open(image_path.file) as images:
+                     size = images.size
+                if (cls.MIN_LARGE <= size[0] <= cls.MAX_LARG and cls.MIN_LANG <= size[1] <= cls.MAX_LANG):
+                    filter_images.append(image_path)
+            except (OSError , ValueError) as error:
+                log.warning(f"Invalid Dimension : {image_path.filename} - {error}")
+                continue
+            finally:
+                image_path.file.seek(0)
+        return filter_images
+
+
+
        
