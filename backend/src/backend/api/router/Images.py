@@ -1,14 +1,17 @@
 from fastapi import APIRouter
 from loguru import logger
 from fastapi.exceptions import HTTPException
+from backend.schemas.Images import Upload
 router = APIRouter(
     prefix="/document",
     tags=["images"]
 )
-@router.get("/upload")
-async def UploadImages():
+@router.post("/upload")
+async def UploadImages(upload_images: Upload):
     try:
-        return "hello"
+        return {
+        "plant":"hello oussama"
+        }
         # save the user into postgres and declencche the pipeline or traitement of data
     except HTTPException:
         raise
