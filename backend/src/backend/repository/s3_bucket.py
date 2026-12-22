@@ -1,7 +1,10 @@
 from loguru import logger
 import boto3
 from backend.Settings import Settings
-from fastapi import UploadFile
+from fastapi import UploadFile , File , Form
+from pathlib import Path
+from uuid import uuid4
+
 class S3_objectStorage:
     _s3_object = None
     # load the env
@@ -45,21 +48,50 @@ class S3_objectStorage:
         except Exception as exception:
             logger.error(f"erro when check the object")
             raise
-    @classmethod 
-    def upload_content(cls,user_name:str,bucket_name:str = "bucket-agrivision"):
-         try:
-             bucket = cls._s3_object.Bucket(bucket_name)
-             
-             folder_name = f"images/user_images/oussama/"
-             logger.info(f"the folder name ois {folder_name}")
-             if not S3_objectStorage.check_create_object_storage(object_name=folder_name,bucket_name="bucket-agrivision"):
-                 bucket.put_object(Key=folder_name)
-                 logger.success(f"folder created")
-             else:
-                 logger.success(f"Folder already exists")
-             bucket.upload_file(
-    "/Users/mac/Documents/Project/ai_project/AgriVision_AI/backend/.python-version",
-    f"{folder_name}.python-version"
-)
-         except Exception as exception:
-             logger.error(f"error when try to upload the files {exception} ")            
+    @classmethod
+    def upload_content(cls,files_images: list[UploadFile],user_name: str,bucket_name: str = "bucket-agrivision")->list:
+      try:
+        bucket = cls._s3_object.Bucket(bucket_name)
+
+        folder_name = f"images/user_images/{user_name}/"
+
+        # Check if folder exists
+        if not cls.check_create_object_storage(
+            object_name=folder_name,
+            bucket_name=bucket_name
+        ):
+            bucket.put_object(Key=folder_name)
+            logger.success("Folder created")
+        else:
+            logger.info("Folder already exists")
+
+        uploaded_files = []
+
+        for image in files_images:
+
+            # Generate unique filename
+            object_key = (
+                f"{folder_name}{uuid4()}_{image.filename}"
+            )
+
+            # Upload directly from UploadFile
+            bucket.upload_fileobj(
+                image.file,
+                object_key,
+                ExtraArgs={
+                    "ContentType": image.content_type
+                }
+            )
+
+            uploaded_files.append({
+                "filename": image.filename,
+                "object_key": object_key
+            })
+
+            logger.success(f"Image uploaded: {object_key}")
+
+        return uploaded_files
+
+      except Exception as exception:
+        logger.error(f"Error when uploading files: {exception}")
+        raise
