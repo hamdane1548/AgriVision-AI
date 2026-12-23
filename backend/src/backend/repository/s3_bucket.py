@@ -73,7 +73,6 @@ class S3_objectStorage:
             object_key = (
                 f"{folder_name}{uuid4()}_{image.filename}"
             )
-
             # Upload directly from UploadFile
             bucket.upload_fileobj(
                 image.file,
@@ -90,7 +89,7 @@ class S3_objectStorage:
 
             logger.success(f"Image uploaded: {object_key}")
 
-        return uploaded_files
+        return folder_name
 
       except Exception as exception:
         logger.error(f"Error when uploading files: {exception}")
